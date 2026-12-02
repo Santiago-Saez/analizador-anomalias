@@ -74,11 +74,16 @@ Medido con `/usr/bin/time -v` (Maximum resident set size) y `bench`:
 |---|---|---|---|---|
 | 2.4 MB | 20 000 | 17.6 MB | 0.38 s | ~7 MB/s |
 | 24 MB | 200 000 | 17.7 MB | 3.4 s | ~7 MB/s |
-| 5.0 GB | ~41 M | **≈18 MB** | ~12 min | ~7 MB/s |
+| 4.99 GB | 41 000 000 | **36.4 MB** | **682 s (11:22)** | 7.32 MB/s |
 
-10× más líneas → misma RSS (17.6 → 17.7 MB): la memoria es constante respecto al
-tamaño de entrada. Proyección 5 GB: ~41 M líneas / ~60 k líneas/s ≈ 11–12 min en
-una pasada, pico RSS ≈ 18 MB. (Ver `bench5g.log` para la medición real.)
+Medición real (`/usr/bin/time -v`, `Maximum resident set size: 37304 kbytes`,
+`Elapsed 11:22.14`, ver `/var/tmp/bench5g.log`): el fichero de 5 GB se procesa en
+una pasada a throughput constante (~7 MB/s, ~60 k líneas/s) con un pico de
+**36 MB, ~140× menos que el fichero**. El RSS sube de ~18 a ~36 MB no por el nº de
+líneas (10× más líneas entre las dos primeras filas no lo mueven) sino porque el
+fichero cubre más rango temporal (820 000 s → ~13 700 buckets × 6 patrones en la
+línea temporal). La memoria es O(patrones × buckets), independiente del tamaño en
+bytes: acotada por construcción.
 
 Reproducir:
 
